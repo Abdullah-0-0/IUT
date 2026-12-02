@@ -1,8 +1,8 @@
 package manytomany;
 
-import manytomany.Product;
-import manytomany.User;
 
+import iut.nantes.hibernate.entities.manytomany.Product;
+import iut.nantes.hibernate.entities.manytomany.User;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
@@ -19,6 +19,7 @@ public class Main {
         try {
             em.getTransaction().begin();
 
+
             // Création des utilisateurs
             User user1 = new User("Alice");
             User user2 = new User("Bob");
@@ -27,6 +28,7 @@ public class Main {
             Product product1 = new Product("Ordinateur", 899.99, 10);
             Product product2 = new Product("Clavier", 49.99, 25);
             Product product3 = new Product("Souris", 19.99, 50);
+
 
             // Association ManyToMany
             product1.addUser(user1);
@@ -39,6 +41,7 @@ public class Main {
             // Persistance
             em.persist(user1);
             em.persist(user2);
+
 
             em.persist(product1);
             em.persist(product2);
@@ -56,14 +59,14 @@ public class Main {
                         product.getName() + " - " + product.getPrice() + " €"
                 );
             }
-
-            System.out.println("\nUtilisateurs du produit Ordinateur :");
-
-            Product ordinateur = em.find(Product.class, product1.getId());
-
-            for (User user : ordinateur.getUsers()) {
-                System.out.println(user.getUsername());
-            }
+//
+//            System.out.println("\nUtilisateurs du produit Ordinateur :");
+//
+//            Product ordinateur = em.find(Product.class, product1.getId());
+//
+//            for (User user : ordinateur.getUsers()) {
+//                System.out.println(user.getUsername());
+//            }
 
         } catch (Exception e) {
             if (em.getTransaction().isActive()) {
