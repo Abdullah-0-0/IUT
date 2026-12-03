@@ -9,14 +9,14 @@ package main
 
 import (
 	"errors"
-	"log"
 	"fmt"
+	"log"
 	"math"
+	"sync"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
-
 
 //////////////////////////////////////
 // Part A : Parallelize Computation //
@@ -29,27 +29,71 @@ import (
 func renderPixel(pix []byte, v view, x int, y int) { //TODO 3 : Bind better task
 	ci := v.maxIm - float64(y)*v.scale
 	cr := v.minRe + float64(x)*v.scale
-	
+
 	r, g, b := colorize(escapeIter(cr, ci))
-	
-	pixel := getPixel(pix,x,y)
+
+	pixel := getPixel(pix, x, y)
 	pixel[0] = r
 	pixel[1] = g
 	pixel[2] = b
 	pixel[3] = 0xff
 }
+
+type pixel struct {
+	x int
+	y int
+}
+
 func renderFrame(v view) []byte {
 	start := time.Now()
 	pix := make([]byte, width*height*4)
+	var attent sync.WaitGroup
+	//premier esseai du go routine
+	//for x := 0; x < width; x++ {
+	//	for y := 0; y < height; y++ {
+	//		go renderPixel(pix, v, x, y) //TODO 1: parallelize 2: dispatch workers
+	//	}
+	//}
+	//deuxiemme esseai du go routine
+	//declaration du attent var attend sync.WaitGroup ligne 49
+	//for x := 0; x < width; x++ {
+	//	for y := 0; y < height; y++ {
+	//		attent.Add(1)
+	//		go func(x int, y int) {
+	//			defer attent.Done()
+	//			renderPixel(pix, v, x, y) //TODO 1: parallelize 2: dispatch workers
+	//		}(x, y)
+	//
+	//	}
+	//
+	//}
+	//attent.Wait()
 
-	for x:=0;x<width;x++{
-		for y:=0;y<height;y++{
-			renderPixel(pix, v, x, y) //TODO 1: parallelize 2: dispatch workers 
-		}
+	// 2 dispatch workers
+	travail := make(chan pixel)
+	nbTravail := 4
+	for i := 0; i < nbTravail; i++ {
+		attent.Add(1)
+		func() {
+			defer attent.Done()
+
+			for p := range travail {
+				renderPixel(pix, v, p.x, p.x)
+			}
+		}()
 	}
+	for x := 0; x < width; x++ {
+		for y := 0; y < height; y++ {
+			//renderPixel(pix, v, x, y) //TODO 1: parallelize 2: dispatch workers
+			travail <- pixel{x, y}
+		}
+
+	}
+	close(travail)
+	attent.Wait()
 	elapsed := time.Since(start)
 	fmt.Printf("frame rendered in %.3f seconds (%d ns)\t", float64(elapsed)/1000000000, elapsed)
-	fmt.Printf("view {minRe: %.8f, maxIm: %.8f, scale: %.8f}\n", v.minRe,v.maxIm,v.scale)
+	fmt.Printf("view {minRe: %.8f, maxIm: %.8f, scale: %.8f}\n", v.minRe, v.maxIm, v.scale)
 
 	return pix
 }
@@ -58,7 +102,7 @@ func renderFrame(v view) []byte {
 // Part B: Detach Render from Game loop //
 //////////////////////////////////////////
 //Note: This should fix the bug where a single key press starts multiple renders
-//TODO 1: turn done into a channel, 
+//TODO 1: turn done into a channel,
 //TODO 2: use routine to put frame in channel
 //TODO 3: use select with default case, to check if channel has frame each update without blockings
 
@@ -80,12 +124,12 @@ func NewGame() *Game {
 func (g *Game) startRender(v view) {
 	g.rendering = true
 	g.done = frame{pix: renderFrame(v), view: v} //TODO: do in routine
-	g.rendering = false //move this to select
+	g.rendering = false                          //move this to select
 }
 
-func (g *Game) getRender(){
-	//TODO: non-blocking select 
-	f:= g.done
+func (g *Game) getRender() {
+	//TODO: non-blocking select
+	f := g.done
 	if g.img == nil {
 		g.img = ebiten.NewImage(width, height)
 	}
@@ -94,13 +138,12 @@ func (g *Game) getRender(){
 	//TODO: non-blocking select
 }
 
-
 ////////////////////////////////////
 // Part C: Parallelize escapeIter //
 ////////////////////////////////////
 //Note: Bonus
 
-// escapeIter returns the number of iterations before |z| exceeds 2, or maxIter 
+// escapeIter returns the number of iterations before |z| exceeds 2, or maxIter
 func escapeIter(cr, ci float64) int {
 	var zr, zi float64
 	for i := 0; i < maxIter; i++ {
@@ -114,11 +157,9 @@ func escapeIter(cr, ci float64) int {
 	return maxIter
 }
 
-
-
-/////////////////////////////////////
-//Nothing below here needs changing//
-/////////////////////////////////////
+// ///////////////////////////////////
+// Nothing below here needs changing//
+// ///////////////////////////////////
 const (
 	width    = 1280
 	height   = 720
@@ -126,7 +167,6 @@ const (
 	zoomStep = 0.50
 	panStep  = 60
 )
-
 
 func (g *Game) Update() error {
 	g.getRender()
@@ -183,6 +223,7 @@ func (g *Game) Update() error {
 	}
 	return nil
 }
+
 // view maps pixel coordinates to the complex plane.
 type view struct {
 	minRe float64 // real part at the left edge (x = 0)
@@ -190,10 +231,11 @@ type view struct {
 	scale float64 // complex units per pixel
 }
 type preset struct {
-	name    string
-	re, im  float64
-	width   float64
+	name   string
+	re, im float64
+	width  float64
 }
+
 var presets = [10]preset{
 	{"full set", -0.5, 0, 3.5},
 	{"mini mandelbrot", -1.786, 0, 0.002},
@@ -206,6 +248,7 @@ var presets = [10]preset{
 	{"cardioid interior", 0, 0, 0.3},
 	{"fast escape", 1, 1, 0.5},
 }
+
 func (p preset) view() view {
 	scale := p.width / width
 	return view{
@@ -221,8 +264,9 @@ type frame struct {
 	pix  []byte // RGBA, width*height*4
 	view view   // the view this image was rendered for
 }
-func getPixel(pix []byte,x int, y int) []byte {
-	return pix[y*4*width + x*4 : y*4*width + x*4+4]
+
+func getPixel(pix []byte, x int, y int) []byte {
+	return pix[y*4*width+x*4 : y*4*width+x*4+4]
 }
 
 // colorize turns an iteration count into RGB.
@@ -260,12 +304,14 @@ func (g *Game) Draw(screen *ebiten.Image) {
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return width, height
 }
+
 var digitKeys = [10]ebiten.Key{
 	ebiten.Key0, ebiten.Key1, ebiten.Key2, ebiten.Key3, ebiten.Key4,
 	ebiten.Key5, ebiten.Key6, ebiten.Key7, ebiten.Key8, ebiten.Key9,
 }
 
 var quit = errors.New("quit")
+
 func main() {
 	ebiten.SetWindowSize(width, height)
 	ebiten.SetWindowTitle("R305 2025-2026 Mandelbrot")
