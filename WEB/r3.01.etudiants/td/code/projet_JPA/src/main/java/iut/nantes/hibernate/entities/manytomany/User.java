@@ -1,8 +1,8 @@
 package iut.nantes.hibernate.entities.manytomany;
 
+import iut.nantes.hibernate.entities.manytomany.Product;
 import jakarta.persistence.*;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -10,26 +10,25 @@ import java.util.Set;
 @Table(name = "iut.nantes.hibernate.entities.manytomany.User")
 public class User {
     private String nom ;
-    @ManyToMany(mappedBy = "users")
-    private Set<Product>  produits = new HashSet<Product>();
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Integer id ;
 
+    @ManyToMany(mappedBy = "users")
+    private Set<Product> products = new HashSet<>();
     public User(String nom){
         this.nom = nom;
+
     }
 
     public Integer getId(){
         return id;
     }
     public Set<Product> getProducts(){
-        return produits ;
+        return products;
     }
-
     public String getUsername(){
         return this.nom;
     }
-
 }

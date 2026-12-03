@@ -1,6 +1,7 @@
 package manytomany;
 
 
+
 import iut.nantes.hibernate.entities.manytomany.Product;
 import iut.nantes.hibernate.entities.manytomany.User;
 import jakarta.persistence.EntityManager;
@@ -50,7 +51,7 @@ public class Main {
             em.getTransaction().commit();
 
             // Affichage des associations
-            System.out.println("Produits de Alice :");
+            System.out.println("Produits de Alice ID " + user1.getId() +":" );
 
             User alice = em.find(User.class, user1.getId());
 
@@ -59,14 +60,14 @@ public class Main {
                         product.getName() + " - " + product.getPrice() + " €"
                 );
             }
-//
-//            System.out.println("\nUtilisateurs du produit Ordinateur :");
-//
-//            Product ordinateur = em.find(Product.class, product1.getId());
-//
-//            for (User user : ordinateur.getUsers()) {
-//                System.out.println(user.getUsername());
-//            }
+
+            System.out.println("\nUtilisateurs du produit Ordinateur :");
+
+            Product ordinateur = em.find(Product.class, product1.getId());
+
+            for (User user : ordinateur.getUsers()) {
+                System.out.println(user.getUsername());
+            }
 
         } catch (Exception e) {
             if (em.getTransaction().isActive()) {
