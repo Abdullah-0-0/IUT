@@ -36,9 +36,21 @@ public class MainEntityManager {
             em.remove(product1);
             products = requete.getResultList();
             System.out.println("**********Suppression produit 1**********");
-            System.out.println();
+            System.out.println(products);
+
+            System.out.println("******************TODO***********");
+
+            Statement req1 = em.createStatement(
+                            "DELETE FROM Product p WHERE p.id = :id")
+                    .setParameter("id", products.getFirst().getId());
+
+            int n = req1.execute();
 
 
+            System.out.println("Nombre de produits supprimés : " + n);
+
+            products = em.createQuery("from Product",Product.class).getResultList();
+            System.out.println(products);
             em.getTransaction().commit();
 
         } catch (Exception e) {

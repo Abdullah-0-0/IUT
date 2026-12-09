@@ -1,4 +1,4 @@
-//package iut.nantes.hibernate.entities.manytomanywithparameter;
+//package manytomanywithparameter;
 //
 //import iut.nantes.hibernate.entities.manytomanywithparameter.User;
 //import iut.nantes.hibernate.entities.manytomanywithparameter.Product;

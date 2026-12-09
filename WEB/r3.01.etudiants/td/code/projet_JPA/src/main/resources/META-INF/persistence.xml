@@ -5,14 +5,14 @@
     <persistence-unit name="myPersistenceUnit">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
+        <class>iut.nantes.hibernate.entities.Product</class>
 
-        <class>iut.nantes.hibernate.entities.manytomany.Product</class>
-        <class>iut.nantes.hibernate.entities.manytomany.User</class>
 <!--
         <class>iut.nantes.hibernate.entities.onetomany.Product</class>
         <class>iut.nantes.hibernate.entities.onetomany.User</class>
+<class>iut.nantes.hibernate.entities.manytomany.Product</class>
+        <class>iut.nantes.hibernate.entities.manytomany.User</class>
 
- <class>iut.nantes.hibernate.entities.Product</class>
 
         <class>iut.nantes.hibernate.entities.manytomanywithparameter.Product</class>
         <class>iut.nantes.hibernate.entities.manytomanywithparameter.User</class>
