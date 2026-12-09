@@ -3,6 +3,7 @@ package Application.Main
 import Bean.Projet
 import Bean.Travail
 import DAO.DAO
+import DAO.DAOMAJ
 import DAO.DAOProjet
 import DAO.DAOProjetBis
 import ENUM.TypeDao
@@ -15,8 +16,9 @@ fun main() {
 
     val daoStatement = DAOProjet(session)
     val daoPrepaStatement = DAOProjetBis(session)
+    val daoCallableStatement = DAOMAJ(session)
 
-    val travail = Travail( 89 , 999,9)
+    val travail = Travail( 99 , 999,9)
     val projet = Projet(999,"test",89)
     val typeDao = TypeDao.CallableStatement
     try {
@@ -48,7 +50,18 @@ fun main() {
             println("Après delete : ${daoPrepaStatement.read()}")
         }
         if (typeDao == TypeDao.CallableStatement) {
-            println("TODO")
+
+            println("Avant :")
+            daoStatement.read()
+
+            daoCallableStatement.ajoutProjet(projet,30)
+
+            println("Apres ajout projet :")
+            daoStatement.read()
+
+            daoCallableStatement.ajoutTravail(travail)
+
+            daoCallableStatement.modifierDuree(Travail(99, 999, 15))
         }
 
 
